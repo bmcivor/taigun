@@ -18,6 +18,7 @@ class FrontmatterParser:
         "type",
         "project",
         "epic",
+        "color",
         "assignee",
         "milestone",
         "tags",
@@ -65,6 +66,9 @@ class FrontmatterParser:
                 f"Invalid ticket type '{ticket_type}'."
                 f" Must be one of: {', '.join(sorted(self.TICKET_TYPES))}"
             )
+
+        if "color" in metadata and ticket_type != "epic":
+            raise ParseError("The 'color' field is only supported on epic tickets.")
 
         if "tags" in metadata:
             metadata["tags"] = self._parse_tags(metadata["tags"])

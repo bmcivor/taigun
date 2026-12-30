@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from taigun.exceptions import ParseError
-from taigun.models import Issue, Milestone, Story
+from taigun.models import Epic, Issue, Milestone, Story
 from taigun.parsers.file import FileParser
 
 FRONTMATTER_STORY = "---\ntype: story\nproject: p\n---\n\n"
@@ -100,6 +100,26 @@ class TestFileParser:
         f = tmp_path / "ticket.md"
         f.write_text(FRONTMATTER_EPIC + "## Epic Title\n\n### Priority\nHigh\n")
         with pytest.raises(ParseError, match="epic"):
+            self.parser.parse(f)
+
+    def test_epic_color_from_file(self, tmp_path):
+        f = tmp_path / "epic.md"
+        f.write_text(
+            '---\ntype: epic\nproject: p\ncolor: "#ff0000"\n---\n\n## Launch\n'
+        )
+
+        epic = self.parser.parse(f)
+
+        assert isinstance(epic, Epic)
+        assert epic.color == "#ff0000"
+
+    @pytest.mark.parametrize("ticket_type", ["story", "task", "issue", "milestone"])
+    def test_color_is_epic_only(self, tmp_path, ticket_type):
+        f = tmp_path / "ticket.md"
+        f.write_text(
+            f'---\ntype: {ticket_type}\nproject: p\ncolor: "#ff0000"\n---\n\n## Launch\n'
+        )
+        with pytest.raises(ParseError, match="color.*epic"):
             self.parser.parse(f)
 
     def test_issue_description_excludes_priority_section(self, tmp_path):

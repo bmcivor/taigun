@@ -59,6 +59,7 @@ Optional. Explicit statement of what is in and out of scope.
 | `type` | Yes | all | `story`, `issue`, `task`, `epic`, `milestone` |
 | `project` | Yes | all | Project slug (see `taigun projects list`) |
 | `epic` | No | story, task | Epic ref number to link to |
+| `color` | No | epic | Quoted hex colour, e.g. `color: "#ff0000"` |
 | `assignee` | No | all | Taiga username |
 | `milestone` | No | story, issue, task | Sprint/milestone name |
 | `tags` | No | all | Comma-separated list |
@@ -98,6 +99,10 @@ Same as user story body. `parent` frontmatter field links to a user story by ref
 ### Epic
 
 Same as user story body, minus the As a / I want / So that block.
+
+Quote the `color` value so YAML treats the leading `#` as part of the value.
+If you omit `color`, taigun picks a random colour for a new epic and keeps
+the existing colour when updating an epic.
 
 ### Priority is issue-only
 
